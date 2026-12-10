@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ buku.judul_buku }} - Pratinjau Buku{% endblock %}
+{% block header_title %}Detail &amp; Pratinjau Buku{% endblock %}
+{% block header_subtitle %}Informasi lengkap koleksi perpustakaan{% endblock %}
+
+{% block content %}
+<section class="panel-box">
+    <div class="panel-header">
+        <a href="{% url 'katalog_buku' %}" class="btn btn-ghost">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="19" y1="12" x2="5" y2="12"/>
+                <polyline points="12 19 5 12 12 5"/>
+            </svg>
+            <span>Kembali ke Katalog</span>
+        </a>
+        <span class="meta-pill mono">ID #{{ buku.id }}</span>
+    </div>
+
+    <div class="read-preview-layout">
+        <div class="read-cover-wrap">
+            {% if buku.cover %}
+            <img src="{{ buku.cover.url }}" alt="Sampul {{ buku.judul_buku }}" class="read-cover">
+            {% else %}
+            <div class="read-cover read-cover-fallback">
+                <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+                <span>Tanpa Sampul</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="read-content-col">
+            <span class="read-kicker">Koleksi Perpustakaan</span>
+            <h2 class="read-title" style="margin-top: 10px;">{{ buku.judul_buku }}</h2>
+            <div class="read-meta-row">
+                <span>Ditulis oleh <strong>{{ buku.penulis }}</strong></span>
+                <span class="dot-sep" aria-hidden="true">&bull;</span>
+                <span class="mono">{{ buku.tanggal_ditulis|date:"d F Y" }}</span>
+            </div>
+
+            <div class="read-synopsis-box">
+                <div class="read-synopsis-label">Ringkasan / Cuplikan Bacaan</div>
+                <p class="read-synopsis-text">
+                    {% if buku.sinopsis %}
+                        {{ buku.sinopsis|linebreaksbr }}
+                    {% else %}
+                        Belum ada ringkasan untuk buku ini. Anda dapat menambahkannya melalui tombol Edit di halaman katalog.
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

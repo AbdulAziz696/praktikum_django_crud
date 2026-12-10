@@ -1,0 +1,39 @@
+<div class="pagination-bar">
+    <span class="pagination-info" id="paginationInfo">
+        {% if page_obj.paginator.count > 0 %}
+            Menampilkan <strong class="mono">{{ page_obj.start_index }}&ndash;{{ page_obj.end_index }}</strong>
+            dari <strong class="mono">{{ page_obj.paginator.count }}</strong> {{ item_label|default:"data" }}
+        {% else %}
+            Tidak ada data ditampilkan
+        {% endif %}
+    </span>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <div class="page-buttons" id="paginationControls" role="navigation" aria-label="Navigasi halaman">
+        <button type="button"
+                class="btn btn-ghost page-btn"
+                {% if page_obj.has_previous %}data-page="{{ page_obj.previous_page_number }}"{% else %}disabled{% endif %}
+                aria-label="Halaman sebelumnya">
+            &lsaquo;
+        </button>
+
+        {% for num in page_obj.paginator.page_range %}
+        <button type="button"
+                class="btn btn-ghost page-btn mono {% if num == page_obj.number %}is-active{% endif %}"
+                data-page="{{ num }}"
+                {% if num == page_obj.number %}aria-current="page"{% endif %}>
+            {{ num }}
+        </button>
+        {% endfor %}
+
+        <button type="button"
+                class="btn btn-ghost page-btn"
+                {% if page_obj.has_next %}data-page="{{ page_obj.next_page_number }}"{% else %}disabled{% endif %}
+                aria-label="Halaman berikutnya">
+            &rsaquo;
+        </button>
+    </div>
+    {% else %}
+    <div class="page-buttons" id="paginationControls"></div>
+    {% endif %}
+</div>

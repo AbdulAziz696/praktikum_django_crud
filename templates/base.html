@@ -1,0 +1,113 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistem Kampus{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="sidebar-backdrop" id="sidebarBackdrop" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        <aside class="glass-sidebar" id="appSidebar" aria-label="Navigasi Utama">
+            <div class="brand-block">
+                <div class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+                        <path d="M6 10.5v5.5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5.5"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="brand-title">ULBI Sistem Kampus</div>
+                    <div class="brand-sub">Sains Data &bull; Sem. III</div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <span class="nav-section-label">Menu Akademik</span>
+                <a href="{% url 'daftar_mahasiswa' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'daftar_mahasiswa' %}is-active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Data Mahasiswa</span>
+                </a>
+
+                <a href="{% url 'katalog_buku' %}"
+                   class="nav-link {% if request.resolver_match.url_name == 'katalog_buku' %}is-active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                    <span>Perpustakaan</span>
+                </a>
+
+                <span class="nav-section-label">Administrasi</span>
+                <a href="/admin/" class="nav-link">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+                    </svg>
+                    <span>Admin Panel</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-note">
+                <div class="sidebar-note-title">Modul Praktikum 7</div>
+                <p>Template Inheritance, Glass UI, dan Katalog Interaktif.</p>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="glass-navbar">
+                <div class="navbar-left">
+                    <button type="button" class="btn btn-icon-only mobile-menu-btn" id="sidebarToggle" aria-label="Buka menu navigasi">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <line x1="3" y1="12" x2="21" y2="12"/>
+                            <line x1="3" y1="18" x2="21" y2="18"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <h1 class="navbar-title">{% block header_title %}Dashboard Sistem{% endblock %}</h1>
+                        <p class="navbar-subtitle">{% block header_subtitle %}Portal Informasi Akademik &amp; Perpustakaan{% endblock %}</p>
+                    </div>
+                </div>
+                <div class="navbar-meta">
+                    <span class="meta-pill">Pemrograman 1</span>
+                    <span class="meta-date mono">{% now "d M Y" %}</span>
+                </div>
+            </header>
+
+            <main class="page-container">
+                {% block content %}{% endblock %}
+            </main>
+
+            <footer class="glass-footer">
+                <div class="footer-inner">
+                    <span>
+                        Dikembangkan oleh <strong>Abdul Aziz (184240006)</strong> &amp;
+                        <strong>Ilham Taufiq Ghifari (184240028)</strong>
+                    </span>
+                    <span class="footer-dates mono">
+                        26 November 2026 &ndash; {% now "d F Y" %}
+                    </span>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="{% static 'js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

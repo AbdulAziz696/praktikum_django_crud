@@ -1,0 +1,45 @@
+<div class="carousel-track" id="carouselTrack">
+    {% for item in buku_terbaru %}
+    <div class="carousel-slide">
+        <div class="carousel-copy">
+            <span class="carousel-kicker">Koleksi Terbaru</span>
+            <h2 class="carousel-title">{{ item.judul_buku }}</h2>
+            <p class="carousel-meta">
+                <span>Ditulis oleh <strong>{{ item.penulis }}</strong></span>
+                <span class="dot-sep" aria-hidden="true">&bull;</span>
+                <span class="mono">{{ item.tanggal_ditulis|date:"d F Y" }}</span>
+            </p>
+            <button type="button"
+                    class="btn carousel-read-btn"
+                    data-action="read"
+                    data-read-url="{% url 'detail_buku' item.id %}">
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span>Baca Pratinjau</span>
+            </button>
+        </div>
+        <div class="carousel-artwork">
+            {% if item.cover %}
+            <img src="{{ item.cover.url }}" alt="Sampul {{ item.judul_buku }}" class="carousel-cover">
+            {% else %}
+            <div class="carousel-cover carousel-cover-placeholder" aria-hidden="true">
+                <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="carousel-slide">
+        <div class="carousel-copy">
+            <span class="carousel-kicker">Katalog Perpustakaan</span>
+            <h2 class="carousel-title">Belum Ada Koleksi Buku</h2>
+            <p class="carousel-meta">Tambahkan buku pertama melalui tombol Add Buku di bawah.</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>

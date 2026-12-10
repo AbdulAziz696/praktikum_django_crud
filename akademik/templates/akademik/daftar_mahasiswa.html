@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ judul_halaman }} - ULBI Sistem Kampus{% endblock %}
+{% block header_title %}{{ judul_halaman }}{% endblock %}
+{% block header_subtitle %}Kelola data mahasiswa, pencarian langsung, dan paginasi tanpa memuat ulang halaman{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+    <article class="interactive-card" id="cardResetMahasiswa" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Total Mahasiswa</span>
+            <span class="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value mono" id="statTotalMahasiswa">{{ total_mahasiswa }}</div>
+        <div class="card-foot">Terdata pada basis data akademik</div>
+    </article>
+
+    <article class="interactive-card" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Program Studi</span>
+            <span class="card-icon-badge card-icon-teal" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+                    <path d="M6 10.5v5.5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5.5"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value mono" id="statTotalProdi">{{ total_prodi }}</div>
+        <div class="card-foot">Program studi aktif terdaftar</div>
+    </article>
+
+    <article class="interactive-card" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Periode Berjalan</span>
+            <span class="card-icon-badge card-icon-amber" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value">Semester III</div>
+        <div class="card-foot">Pemrograman 1 &bull; ULBI</div>
+    </article>
+</section>
+
+<section class="panel-box">
+    <div class="toolbar">
+        <div class="search-field-wrap">
+            <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search"
+                   id="liveSearchInput"
+                   class="search-input"
+                   value="{{ query }}"
+                   placeholder="Cari NIM, nama, atau prodi..."
+                   autocomplete="off"
+                   aria-label="Cari NIM, nama, atau program studi">
+            <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="Bersihkan pencarian" hidden>
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="openAddMahasiswaBtn"
+                data-add-url="{% url 'tambah_mahasiswa' %}">
+            <svg class="icon-plus" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Mahasiswa</span>
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 60px;">No</th>
+                    <th style="width: 150px;">NIM</th>
+                    <th>Nama Lengkap</th>
+                    <th>Program Studi</th>
+                    <th style="width: 265px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="mahasiswaTableBody" data-fetch-url="{% url 'daftar_mahasiswa' %}">
+                {% include 'akademik/partials/mahasiswa_table_body.html' %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="paginationMount">
+        {% include 'partials/pagination.html' with item_label='mahasiswa' %}
+    </div>
+</section>
+
+<!-- Modal Add / Edit Mahasiswa -->
+<div class="modal-overlay" id="mahasiswaModal" role="dialog" aria-modal="true" aria-labelledby="mahasiswaModalTitle" hidden>
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="mahasiswaModalTitle">Tambah Mahasiswa</h2>
+                <p class="modal-subtitle" id="mahasiswaModalSubtitle">Masukkan NIM, nama lengkap, dan program studi.</p>
+            </div>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="mahasiswaModal" aria-label="Tutup modal">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="mahasiswaForm" method="post" action="{% url 'tambah_mahasiswa' %}">
+            {% csrf_token %}
+            <div class="form-alert" id="mahasiswaErrorBanner" hidden></div>
+
+            <div class="form-group">
+                <label for="{{ form.nim.id_for_label }}" class="form-label">NIM</label>
+                {{ form.nim }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.nama.id_for_label }}" class="form-label">Nama Lengkap</label>
+                {{ form.nama }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.program_studi.id_for_label }}" class="form-label">Program Studi</label>
+                {{ form.program_studi }}
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close-modal="mahasiswaModal">Batal</button>
+                <button type="submit" class="btn btn-primary" id="submitMahasiswaBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span id="submitMahasiswaText">Simpan Mahasiswa</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Detail / Read Mahasiswa -->
+<div class="modal-overlay" id="mahasiswaReadModal" role="dialog" aria-modal="true" aria-labelledby="mahasiswaReadTitle" hidden>
+    <div class="modal-card">
+        <div class="modal-header">
+            <span class="read-kicker">Detail Mahasiswa</span>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="mahasiswaReadModal" aria-label="Tutup detail">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="student-detail-grid">
+            <div class="student-avatar-badge" id="readMhsAvatar" aria-hidden="true">M</div>
+            <div class="student-detail-meta">
+                <h2 class="read-title" id="mahasiswaReadTitle">Memuat...</h2>
+                <div class="detail-kv-grid">
+                    <div class="detail-kv-card">
+                        <span class="detail-kv-label">NIM</span>
+                        <span class="detail-kv-val mono" id="readMhsNim">-</span>
+                    </div>
+                    <div class="detail-kv-card">
+                        <span class="detail-kv-label">Program Studi</span>
+                        <span class="detail-kv-val" id="readMhsProdi">-</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions modal-actions-split">
+            <a href="#" id="readMhsFullLink" class="btn btn-ghost">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                <span>Buka Halaman Detail</span>
+            </a>
+            <div class="action-group">
+                <button type="button" class="btn btn-edit" id="readMhsToEditBtn">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    <span>Edit</span>
+                </button>
+                <button type="button" class="btn btn-primary" data-close-modal="mahasiswaReadModal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus Mahasiswa -->
+<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+            <div class="delete-badge-icon" aria-hidden="true">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+            </div>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="deleteModal" aria-label="Tutup konfirmasi">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <h2 class="modal-title" id="deleteModalTitle">Hapus Data Mahasiswa?</h2>
+        <p class="delete-copy">
+            Data <strong id="deleteBookTitle">ini</strong> akan dihapus permanen dari database akademik.
+        </p>
+
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close-modal="deleteModal">Batal</button>
+                <button type="submit" class="btn btn-danger-solid" id="confirmDeleteBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span>Ya, Hapus</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

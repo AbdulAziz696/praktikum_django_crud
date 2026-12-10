@@ -1,0 +1,302 @@
+{% extends 'base.html' %}
+
+{% block title %}Perpustakaan - ULBI Sistem Kampus{% endblock %}
+{% block header_title %}Katalog Perpustakaan Digital{% endblock %}
+{% block header_subtitle %}Kelola koleksi buku, pencarian langsung, dan paginasi tanpa memuat ulang halaman{% endblock %}
+
+{% block content %}
+<section class="stat-grid">
+    <article class="interactive-card" id="cardTotalBuku" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Total Koleksi</span>
+            <span class="card-icon-badge" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                    <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value mono" id="statTotalBuku">{{ total_buku }}</div>
+        <div class="card-foot">Judul buku tersimpan di katalog</div>
+    </article>
+
+    <article class="interactive-card" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Penulis Terdaftar</span>
+            <span class="card-icon-badge card-icon-amber" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                    <circle cx="12" cy="7" r="4"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value mono" id="statTotalPenulis">{{ total_penulis }}</div>
+        <div class="card-foot">Kontributor karya &amp; referensi</div>
+    </article>
+
+    <article class="interactive-card" tabindex="0">
+        <div class="card-top">
+            <span class="card-label">Rilisan Terbaru</span>
+            <span class="card-icon-badge card-icon-teal" aria-hidden="true">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+            </span>
+        </div>
+        <div class="card-value card-value-truncate" id="statLatestBook" title="{{ rilisan_terbaru }}">{{ rilisan_terbaru }}</div>
+        <div class="card-foot">Edisi tahun <span class="mono" id="statLatestYear">{{ rilisan_tahun }}</span></div>
+    </article>
+</section>
+
+<section class="carousel-wrapper" aria-label="Sorotan Buku Terbaru">
+    <div id="carouselMount">
+        {% include 'library/partials/book_carousel.html' %}
+    </div>
+    <div class="carousel-footer-bar">
+        <div class="carousel-dots" id="carouselDots" aria-label="Pilih slide"></div>
+        <div class="carousel-controls">
+            <button type="button" class="btn carousel-arrow-btn" id="prevSlide" aria-label="Slide sebelumnya">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <polyline points="15 18 9 12 15 6"/>
+                </svg>
+            </button>
+            <button type="button" class="btn carousel-arrow-btn" id="nextSlide" aria-label="Slide berikutnya">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="panel-box">
+    <div class="toolbar">
+        <div class="search-field-wrap">
+            <svg class="search-icon" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input type="search"
+                   id="liveSearchInput"
+                   class="search-input"
+                   value="{{ query }}"
+                   placeholder="Cari judul buku atau penulis..."
+                   autocomplete="off"
+                   aria-label="Cari judul buku atau penulis">
+            <button type="button" class="search-clear-btn" id="clearSearchBtn" aria-label="Bersihkan pencarian" hidden>
+                <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="openAddModalBtn"
+                data-add-url="{% url 'tambah_buku' %}">
+            <svg class="icon-plus" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            <span>Add Buku</span>
+        </button>
+    </div>
+
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 76px;">Cover</th>
+                    <th>Nama Buku</th>
+                    <th>Penulis</th>
+                    <th style="width: 170px;">Tanggal Ditulis</th>
+                    <th style="width: 265px;">Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="bookTableBody" data-fetch-url="{% url 'katalog_buku' %}">
+                {% include 'library/partials/book_table_body.html' %}
+            </tbody>
+        </table>
+    </div>
+
+    <div id="paginationMount">
+        {% include 'library/partials/book_pagination.html' %}
+    </div>
+</section>
+
+<!-- Modal Add / Edit Buku -->
+<div class="modal-overlay" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookModalTitle" hidden>
+    <div class="modal-card">
+        <div class="modal-header">
+            <div>
+                <h2 class="modal-title" id="bookModalTitle">Tambah Buku Baru</h2>
+                <p class="modal-subtitle" id="bookModalSubtitle">Lengkapi informasi buku dan unggah gambar sampul.</p>
+            </div>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="bookModal" aria-label="Tutup modal">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <form id="bookForm" method="post" enctype="multipart/form-data" action="{% url 'tambah_buku' %}">
+            {% csrf_token %}
+            <input type="hidden" name="remove_cover" id="removeCoverFlag" value="0">
+
+            <div class="form-alert" id="modalErrorBanner" hidden></div>
+
+            <div class="cover-upload-row">
+                <div class="cover-preview-box" id="coverPreviewBox">
+                    <img id="coverPreviewImg" src="" alt="Pratinjau sampul" hidden>
+                    <div id="coverPreviewEmpty" class="cover-preview-empty">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                            <circle cx="8.5" cy="8.5" r="1.5"/>
+                            <polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <span>Cover</span>
+                    </div>
+                </div>
+                <div class="cover-upload-controls">
+                    <label for="{{ form.cover.id_for_label }}" class="form-label">Sampul Buku (Opsional)</label>
+                    {{ form.cover }}
+                    <div class="cover-helper-row">
+                        <span class="form-hint">Format PNG, JPG, atau WebP.</span>
+                        <button type="button" class="btn-text-danger" id="clearCoverBtn" hidden>Hapus sampul</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.judul_buku.id_for_label }}" class="form-label">Nama Buku</label>
+                {{ form.judul_buku }}
+            </div>
+
+            <div class="form-row-2">
+                <div class="form-group">
+                    <label for="{{ form.penulis.id_for_label }}" class="form-label">Penulis</label>
+                    {{ form.penulis }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.tanggal_ditulis.id_for_label }}" class="form-label">Tanggal Ditulis</label>
+                    {{ form.tanggal_ditulis }}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.sinopsis.id_for_label }}" class="form-label">Sinopsis / Cuplikan Buku</label>
+                {{ form.sinopsis }}
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close-modal="bookModal">Batal</button>
+                <button type="submit" class="btn btn-primary" id="submitBookBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span id="submitBookText">Simpan Buku</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div class="modal-overlay" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle" hidden>
+    <div class="modal-card modal-card-sm">
+        <div class="modal-header">
+            <div class="delete-badge-icon" aria-hidden="true">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+            </div>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="deleteModal" aria-label="Tutup konfirmasi">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <h2 class="modal-title" id="deleteModalTitle">Hapus Buku?</h2>
+        <p class="delete-copy">
+            Buku <strong id="deleteBookTitle">ini</strong> akan dihapus permanen dari katalog perpustakaan.
+        </p>
+
+        <form id="deleteForm" method="post">
+            {% csrf_token %}
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close-modal="deleteModal">Batal</button>
+                <button type="submit" class="btn btn-danger-solid" id="confirmDeleteBtn">
+                    <span class="btn-spinner" aria-hidden="true"></span>
+                    <span>Ya, Hapus</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Baca / Preview Buku -->
+<div class="modal-overlay" id="readModal" role="dialog" aria-modal="true" aria-labelledby="readModalTitle" hidden>
+    <div class="modal-card modal-card-lg">
+        <div class="modal-header">
+            <span class="read-kicker">Pratinjau Buku</span>
+            <button type="button" class="btn btn-icon-only modal-close-btn" data-close-modal="readModal" aria-label="Tutup pratinjau">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="read-preview-layout">
+            <div class="read-cover-wrap">
+                <img id="readCoverImg" src="" alt="Sampul buku" class="read-cover" hidden>
+                <div id="readCoverEmpty" class="read-cover read-cover-fallback">
+                    <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                    </svg>
+                    <span>Tanpa Sampul</span>
+                </div>
+            </div>
+
+            <div class="read-content-col">
+                <h2 class="read-title" id="readModalTitle">Memuat judul...</h2>
+                <div class="read-meta-row">
+                    <span id="readAuthor">-</span>
+                    <span class="dot-sep" aria-hidden="true">&bull;</span>
+                    <span class="mono" id="readDate">-</span>
+                </div>
+
+                <div class="read-synopsis-box">
+                    <div class="read-synopsis-label">Ringkasan / Cuplikan Bacaan</div>
+                    <p id="readSynopsis" class="read-synopsis-text">Memuat ringkasan...</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-actions modal-actions-split">
+            <a href="#" id="readFullPageLink" class="btn btn-ghost">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                </svg>
+                <span>Buka Halaman Detail</span>
+            </a>
+            <div class="action-group">
+                <button type="button" class="btn btn-edit" id="readToEditBtn">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                    </svg>
+                    <span>Edit Buku</span>
+                </button>
+                <button type="button" class="btn btn-primary" data-close-modal="readModal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
